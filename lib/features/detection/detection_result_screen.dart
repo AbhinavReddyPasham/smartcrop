@@ -1,5 +1,7 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
+
 import '../../services/pytorch_model_service.dart';
 
 class DetectionResultScreen extends StatelessWidget {
@@ -31,7 +33,7 @@ class DetectionResultScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Image Display
+            // Display captured image
             Container(
               width: double.infinity,
               height: 200,
@@ -47,7 +49,7 @@ class DetectionResultScreen extends StatelessWidget {
 
             const SizedBox(height: 24),
 
-            // Main Result Card
+            // Main result card
             Card(
               elevation: 4,
               shape: RoundedRectangleBorder(
@@ -78,7 +80,7 @@ class DetectionResultScreen extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                'Confidence: ${result.diseaseResult.confidence.toStringAsFixed(1)}%',
+                                'Confidence: ${(result.diseaseResult.confidence * 100).toStringAsFixed(1)}%',
                                 style: TextStyle(
                                   fontSize: 16,
                                   color: Colors.grey.shade600,
@@ -88,18 +90,13 @@ class DetectionResultScreen extends StatelessWidget {
                           ),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 6,
-                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                           decoration: BoxDecoration(
-                            color: _getConfidenceColor(
-                              result.diseaseResult.confidence,
-                            ),
+                            color: _getConfidenceColor(result.diseaseResult.confidence * 100),
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Text(
-                            '${result.diseaseResult.confidence.toStringAsFixed(0)}%',
+                            '${(result.diseaseResult.confidence * 100).toStringAsFixed(0)}%',
                             style: const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.bold,
@@ -163,7 +160,7 @@ class DetectionResultScreen extends StatelessWidget {
 
             const SizedBox(height: 20),
 
-            // Action Buttons
+            // Action Buttons: Back and Save
             Row(
               children: [
                 Expanded(
@@ -212,8 +209,9 @@ class DetectionResultScreen extends StatelessWidget {
   }
 
   void _saveResult(BuildContext context) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Result saved to history!')));
+    // TODO: Integrate with local DB or backend to save
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Result saved to history!')),
+    );
   }
 }

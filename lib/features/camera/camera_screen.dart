@@ -1,6 +1,8 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+
 import '../../services/pytorch_model_service.dart';
 import '../detection/detection_result_screen.dart';
 
@@ -15,6 +17,7 @@ class _CameraScreenState extends State<CameraScreen> {
   File? _image;
   final ImagePicker _picker = ImagePicker();
   final PyTorchModelService _modelService = PyTorchModelService();
+
   bool _isProcessing = false;
   bool _modelInitialized = false;
 
@@ -43,13 +46,10 @@ class _CameraScreenState extends State<CameraScreen> {
 
   Future<void> _pickImage(ImageSource source) async {
     final pickedFile = await _picker.pickImage(source: source);
-
     if (pickedFile != null) {
       setState(() {
         _image = File(pickedFile.path);
       });
-
-      // Automatically run prediction when image is selected
       if (_modelInitialized) {
         await _runPrediction();
       }
@@ -65,21 +65,19 @@ class _CameraScreenState extends State<CameraScreen> {
 
     try {
       final result = await _modelService.predict(_image!);
-
       if (mounted) {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) =>
-                DetectionResultScreen(image: _image!, result: result),
+            builder: (context) => DetectionResultScreen(image: _image!, result: result),
           ),
         );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Prediction failed: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Prediction failed: $e')),
+        );
       }
     } finally {
       if (mounted) {
@@ -106,9 +104,7 @@ class _CameraScreenState extends State<CameraScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: _modelInitialized
-                    ? Colors.green.shade100
-                    : Colors.orange.shade100,
+                color: _modelInitialized ? Colors.green.shade100 : Colors.orange.shade100,
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
                   color: _modelInitialized ? Colors.green : Colors.orange,
@@ -127,18 +123,17 @@ class _CameraScreenState extends State<CameraScreen> {
                         ? 'Model Ready - ResNet 50 Multi-Crop Detection'
                         : 'Initializing Model...',
                     style: TextStyle(
-                      color: _modelInitialized
-                          ? Colors.green.shade800
-                          : Colors.orange.shade800,
+                      color: _modelInitialized ? Colors.green.shade800 : Colors.orange.shade800,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
                 ],
               ),
             ),
+
             const SizedBox(height: 20),
 
-            // Image Display Area
+            // Image display area
             Expanded(
               child: Container(
                 width: double.infinity,
@@ -178,7 +173,7 @@ class _CameraScreenState extends State<CameraScreen> {
 
             const SizedBox(height: 20),
 
-            // Processing Indicator
+            // Processing indicator
             if (_isProcessing)
               Container(
                 padding: const EdgeInsets.all(16),
@@ -209,7 +204,7 @@ class _CameraScreenState extends State<CameraScreen> {
 
             const SizedBox(height: 20),
 
-            // Action Buttons
+            // Action buttons: camera and gallery
             Row(
               children: [
                 Expanded(
@@ -252,7 +247,7 @@ class _CameraScreenState extends State<CameraScreen> {
 
             const SizedBox(height: 16),
 
-            // Manual Prediction Button (if image is selected but not processed)
+            // Manual Prediction Button
             if (_image != null && !_isProcessing && _modelInitialized)
               SizedBox(
                 width: double.infinity,
